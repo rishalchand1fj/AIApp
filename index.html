@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GPA Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            background-color: white;
+            width: 450px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .unit {
+            margin-top: 10px;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>GPA Calculator</h1>
+
+    <label>Student Name</label>
+    <input
+        type="text"
+        id="studentName"
+        placeholder="Enter your name">
+
+    <label>Number of Units Completed</label>
+    <input
+        type="number"
+        id="numberOfUnits"
+        min="1"
+        placeholder="Enter number of units">
+
+    <button onclick="generateUnits()">
+        Generate Units
+    </button>
+
+    <div id="unitsContainer"></div>
+
+    <button
+        id="calculateButton"
+        onclick="calculateGPA()"
+        style="display:none;">
+        Calculate GPA
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+
+<script>
+
+function generateUnits() {
+
+    const numberOfUnits =
+        parseInt(document.getElementById("numberOfUnits").value);
+
+    const unitsContainer =
+        document.getElementById("unitsContainer");
+
+    unitsContainer.innerHTML = "";
+
+    if (!numberOfUnits || numberOfUnits < 1) {
+        alert("Please enter a valid number of units.");
+        return;
+    }
+
+    for (let i = 1; i <= numberOfUnits; i++) {
+
+        const unitDiv = document.createElement("div");
+
+        unitDiv.className = "unit";
+
+        unitDiv.innerHTML = `
+            <h3>Unit ${i}</h3>
+
+            <label>Unit Name</label>
+            <input type="text"
+                   class="unitName"
+                   placeholder="Enter unit name e.g. ITC101">
+
+            <label>Grade</label>
+            <select class="grade">
+                <option value="">Select Grade</option>
+                <option value="4.5">A+</option>
+                <option value="4.0">A</option>
+                <option value="3.5">B+</option>
+                <option value="3.0">B</option>
+                <option value="2.5">C+</option>
+                <option value="2.0">C</option>
+                <option value="1.0">D</option>
+                <option value="0.0">E</option>
+            </select>
+        `;
+
+        unitsContainer.appendChild(unitDiv);
+    }
+
+    document.getElementById("calculateButton").style.display = "block";
+}
+
+
+function calculateGPA() {
+
+    const studentName =
+        document.getElementById("studentName").value.trim();
+
+    const numberOfUnits =
+        parseInt(document.getElementById("numberOfUnits").value);
+
+    const unitNames =
+        document.querySelectorAll(".unitName");
+
+    const grades =
+        document.querySelectorAll(".grade");
+
+    if (studentName === "") {
+        alert("Please enter the student's name.");
+        return;
+    }
+
+    let totalGradePoints = 0;
+    let unitResults = "";
+
+    for (let i = 0; i < grades.length; i++) {
+
+        const unitName = unitNames[i].value.trim();
+
+        if (unitName === "") {
+            alert("Please enter the name of every unit.");
+            return;
+        }
+
+        if (grades[i].value === "") {
+            alert("Please select a grade for every unit.");
+            return;
+        }
+
+        const points = parseFloat(grades[i].value);
+
+        totalGradePoints += points;
+
+        const gradeText =
+            grades[i].options[grades[i].selectedIndex].text;
+
+        unitResults += `
+            <p>
+                <strong>${unitName}</strong>:
+                ${gradeText} (${points.toFixed(1)})
+            </p>
+        `;
+    }
+
+    const GPA = totalGradePoints / numberOfUnits;
+
+    const result =
+        document.getElementById("result");
+
+    result.innerHTML = `
+        <h2>GPA Result</h2>
+
+        <p>
+            <strong>Student Name:</strong>
+            ${studentName}
+        </p>
+
+        <p>
+            <strong>Units Completed:</strong>
+            ${numberOfUnits}
+        </p>
+
+        <h3>Unit Results</h3>
+
+        ${unitResults}
+
+        <hr>
+
+        <h2>
+            GPA: ${GPA.toFixed(2)}
+        </h2>
+    `;
+
+    result.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
